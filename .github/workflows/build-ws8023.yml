@@ -1,1 +1,35 @@
+name: Build ws8023 ARM binaries
 
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'ws8023.c'
+      - '.github/workflows/build-ws8023.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install ARM cross-compilers
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-aarch64-linux-gnu gcc-arm-linux-gnueabihf
+
+      - name: Compile static ARM64 and ARM32 binaries
+        run: |
+          aarch64-linux-gnu-gcc -O2 -static -pthread ws8023.c -o ws8023_arm64
+          arm-linux-gnueabihf-gcc -O2 -static -pthread ws8023.c -o ws8023_arm32
+          chmod +x ws8023_arm64 ws8023_arm32
+          file ws8023_arm64 ws8023_arm32
+
+      - name: Upload binaries artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ws8023-binaries
+          path: |
+            ws8023_arm64
+            ws8023_arm32
